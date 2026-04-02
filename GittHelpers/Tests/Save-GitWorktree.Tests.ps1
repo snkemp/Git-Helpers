@@ -1,5 +1,5 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot\..\GitHelpers.psd1" -Force
+    Import-Module "$PSScriptRoot\..\GittHelpers.psd1" -Force
 }
 
 Describe 'Save-GitWorktree' {
@@ -12,11 +12,11 @@ Describe 'Save-GitWorktree' {
             IsDetached = $false
             Head       = 'abc1234'
         }
-        Mock Get-GitRoot      { return $TestDrive }           -ModuleName GitHelpers
-        Mock Get-WorktreeList { return @($script:FakeWt) }   -ModuleName GitHelpers
-        Mock Resolve-Path     { [PSCustomObject]@{ Path = $script:WtPath } } -ModuleName GitHelpers
-        Mock git              { $global:LASTEXITCODE = 0 }   -ModuleName GitHelpers
-        Mock Set-Location     { }                            -ModuleName GitHelpers
+        Mock Get-GitRoot      { return $TestDrive }           -ModuleName GittHelpers
+        Mock Get-WorktreeList { return @($script:FakeWt) }   -ModuleName GittHelpers
+        Mock Resolve-Path     { [PSCustomObject]@{ Path = $script:WtPath } } -ModuleName GittHelpers
+        Mock git              { $global:LASTEXITCODE = 0 }   -ModuleName GittHelpers
+        Mock Set-Location     { }                            -ModuleName GittHelpers
     }
 
     It 'Requires -Message' {
@@ -24,13 +24,13 @@ Describe 'Save-GitWorktree' {
     }
 
     It 'Throws when path is not a worktree' {
-        Mock Get-WorktreeList { return @() } -ModuleName GitHelpers
+        Mock Get-WorktreeList { return @() } -ModuleName GittHelpers
         { Save-GitWorktree -Message 'test' -Path $script:WtPath } | Should -Throw
     }
 
     It 'Throws when worktree is detached HEAD' {
         $script:FakeWt.Branch = $null
-        Mock Get-WorktreeList { return @($script:FakeWt) } -ModuleName GitHelpers
+        Mock Get-WorktreeList { return @($script:FakeWt) } -ModuleName GittHelpers
         { Save-GitWorktree -Message 'test' -Path $script:WtPath } | Should -Throw
     }
 
@@ -40,7 +40,7 @@ Describe 'Save-GitWorktree' {
             $global:LASTEXITCODE = 0
             if ($args -contains 'push')  { $script:PushCalled = $true }
             if ($args -contains 'diff')  { return 'file.txt' }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         Save-GitWorktree -Message 'test' -NoPush -NoPrune -Path $script:WtPath -Confirm:$false
         $script:PushCalled | Should -BeFalse

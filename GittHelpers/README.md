@@ -1,17 +1,17 @@
-# GitHelpers PowerShell Module
+# GittHelpers PowerShell Module
 
 A PowerShell module providing git helpers focused on bare-repo + worktree workflows — ideal for parallel development across multiple features/hotfixes simultaneously.
 
 ## Installation
 
 ```powershell
-Install-Module -Name GitHelpers
+Install-Module -Name GittHelpers
 ```
 
 Or clone and import locally:
 
 ```powershell
-Import-Module .\GitHelpers\GitHelpers.psd1
+Import-Module .\GittHelpers\GittHelpers.psd1
 ```
 
 ## Quick Start

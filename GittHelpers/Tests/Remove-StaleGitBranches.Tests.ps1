@@ -1,20 +1,20 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot\..\GitHelpers.psd1" -Force
+    Import-Module "$PSScriptRoot\..\GittHelpers.psd1" -Force
 }
 
 Describe 'Remove-StaleGitBranches' {
     BeforeEach {
-        Mock Get-GitRoot      { return $TestDrive } -ModuleName GitHelpers
+        Mock Get-GitRoot      { return $TestDrive } -ModuleName GittHelpers
         Mock Get-WorktreeList {
             return @(
                 [PSCustomObject]@{ Path = $TestDrive;    Branch = $null;   IsBare = $true  },
                 [PSCustomObject]@{ Path = 'C:\wt\main'; Branch = 'main';  IsBare = $false }
             )
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'branch') { return @('main','stale-branch','feature/done') }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
     }
 
     It 'Does not delete protected branches' {
@@ -25,7 +25,7 @@ Describe 'Remove-StaleGitBranches' {
                 return @('main','stale-branch')
             }
             if ($args -contains '-D') { $deleted.Add($args[-1]) }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         Remove-StaleGitBranches -Confirm:$false
         $deleted | Should -Not -Contain 'main'
@@ -39,7 +39,7 @@ Describe 'Remove-StaleGitBranches' {
                 return @('main','stale-branch')
             }
             if ($args -contains '-D') { $deleted.Add($args[-1]) }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         Remove-StaleGitBranches -Confirm:$false
         $deleted | Should -Not -Contain 'main'
@@ -51,7 +51,7 @@ Describe 'Remove-StaleGitBranches' {
             $global:LASTEXITCODE = 0
             if ($args -contains '-D') { $deleted.Add($args[-1]) }
             return @('main','stale-branch')
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         Remove-StaleGitBranches -DryRun
         $deleted.Count | Should -Be 0
@@ -64,11 +64,11 @@ Describe 'Remove-StaleGitBranches' {
                 [PSCustomObject]@{ Path = 'C:\wt\main';  Branch = 'main';          IsBare = $false },
                 [PSCustomObject]@{ Path = 'C:\wt\stale'; Branch = 'stale-branch';  IsBare = $false }
             )
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'branch') { return @('main','stale-branch') }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         { Remove-StaleGitBranches -Confirm:$false } | Should -Not -Throw
     }

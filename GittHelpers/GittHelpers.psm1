@@ -1,4 +1,4 @@
-# GitHelpers.psm1 — module loader
+# GittHelpers.psm1 — module loader
 
 $Private = Get-ChildItem -Path "$PSScriptRoot\Private\*.ps1" -ErrorAction SilentlyContinue
 $Public  = Get-ChildItem -Path "$PSScriptRoot\Public\*.ps1"  -ErrorAction SilentlyContinue
@@ -11,14 +11,14 @@ foreach ($file in @($Private) + @($Public)) {
 # ── Argument completers ────────────────────────────────────────────────────────
 
 # Helper: resolve bare repo root from current location (best-effort)
-function _GitHelpers_GetRoot {
+function _GittHelpers_GetRoot {
     try { Get-GitRoot -Path (Get-Location).Path } catch { $null }
 }
 
 # Branch name completer (for SourceBranch, ProtectedBranches, etc.)
 $branchCompleter = {
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-    $root = _GitHelpers_GetRoot
+    $root = _GittHelpers_GetRoot
     if (-not $root) { return }
     git -C $root branch --format '%(refname:short)' 2>$null |
         Where-Object { $_ -like "$wordToComplete*" } |
@@ -28,7 +28,7 @@ $branchCompleter = {
 # Worktree path completer
 $worktreeCompleter = {
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-    $root = _GitHelpers_GetRoot
+    $root = _GittHelpers_GetRoot
     if (-not $root) { return }
     $wts = try { Get-WorktreeList -RepoPath $root } catch { return }
     $wts |

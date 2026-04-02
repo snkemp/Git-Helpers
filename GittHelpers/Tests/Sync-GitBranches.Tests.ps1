@@ -1,19 +1,19 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot\..\GitHelpers.psd1" -Force
+    Import-Module "$PSScriptRoot\..\GittHelpers.psd1" -Force
 }
 
 Describe 'Sync-GitBranches' {
     BeforeEach {
-        Mock Get-GitRoot      { return $TestDrive } -ModuleName GitHelpers
-        Mock Get-WorktreeList { return @() }        -ModuleName GitHelpers
-        Mock git              { $global:LASTEXITCODE = 0 } -ModuleName GitHelpers
+        Mock Get-GitRoot      { return $TestDrive } -ModuleName GittHelpers
+        Mock Get-WorktreeList { return @() }        -ModuleName GittHelpers
+        Mock git              { $global:LASTEXITCODE = 0 } -ModuleName GittHelpers
     }
 
     It 'Does not throw in a clean repo with no branches' {
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'branch') { return @() }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         { Sync-GitBranches -Confirm:$false } | Should -Not -Throw
     }
@@ -27,7 +27,7 @@ Describe 'Sync-GitBranches' {
             if ($args -contains 'branch' -and ($args -join ' ') -match 'format') {
                 return 'my-branch origin/my-branch'
             }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         { Sync-GitBranches -Confirm:$false -WarningAction SilentlyContinue } | Should -Not -Throw
     }
@@ -41,7 +41,7 @@ Describe 'Sync-GitBranches' {
             if ($args -contains 'branch' -and ($args -join ' ') -match 'format') {
                 return "main origin/main"
             }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
         { Sync-GitBranches -Confirm:$false } | Should -Not -Throw
     }

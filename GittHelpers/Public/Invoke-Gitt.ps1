@@ -2,7 +2,7 @@
 .SYNOPSIS
     Git helpers entry point mirroring git's subcommand style.
 .DESCRIPTION
-    Dispatches to GitHelpers module functions using git-style subcommand syntax.
+    Dispatches to GittHelpers module functions using git-style subcommand syntax.
 
     Supported subcommands:
         gitt clone   <url> [args]          -> Invoke-GitCloneBare

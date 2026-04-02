@@ -1,5 +1,5 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot\..\GitHelpers.psd1" -Force
+    Import-Module "$PSScriptRoot\..\GittHelpers.psd1" -Force
 }
 
 Describe 'Invoke-GitCloneBare' {
@@ -11,13 +11,13 @@ Describe 'Invoke-GitCloneBare' {
             if ($args -contains '--is-bare-repository') { return 'true' }
             if ($args -contains 'rev-parse' -and $args -contains '--git-common-dir') { return '.' }
             return 0
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
     }
 
     It 'Calls git clone --bare with the supplied URL' {
         $tmpDir = Join-Path $TestDrive 'clone-test'
         New-Item -ItemType Directory -Path $tmpDir | Out-Null
-        Mock git { $script:GitCalls.Add($args -join ' ') } -ModuleName GitHelpers
+        Mock git { $script:GitCalls.Add($args -join ' ') } -ModuleName GittHelpers
 
         { Invoke-GitCloneBare -Url 'https://example.com/repo.git' -Destination $tmpDir -Worktrees @() -WhatIf } | Should -Not -Throw
     }
@@ -33,7 +33,7 @@ Describe 'Invoke-GitCloneBare' {
         $tmpDir = Join-Path $TestDrive 'clone-safe'
         New-Item -ItemType Directory -Path $tmpDir | Out-Null
 
-        Mock git { } -ModuleName GitHelpers
+        Mock git { } -ModuleName GittHelpers
 
         Invoke-GitCloneBare 'https://example.com/r.git' -Destination $tmpDir -Worktrees @() -SkipSafeDirectory -WhatIf
         $script:GitCalls | Where-Object { $_ -match 'safe.directory' } | Should -BeNullOrEmpty

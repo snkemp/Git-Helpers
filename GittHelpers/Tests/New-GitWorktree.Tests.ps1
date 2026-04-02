@@ -1,12 +1,12 @@
 BeforeAll {
-    Import-Module "$PSScriptRoot\..\GitHelpers.psd1" -Force
+    Import-Module "$PSScriptRoot\..\GittHelpers.psd1" -Force
 }
 
 Describe 'New-GitWorktree' {
     BeforeEach {
-        Mock Get-GitRoot       { return $TestDrive } -ModuleName GitHelpers
-        Mock Get-WorktreeList  { return @() }        -ModuleName GitHelpers
-        Mock Get-GitAuthorSlug { return 'snkemp' }   -ModuleName GitHelpers
+        Mock Get-GitRoot       { return $TestDrive } -ModuleName GittHelpers
+        Mock Get-WorktreeList  { return @() }        -ModuleName GittHelpers
+        Mock Get-GitAuthorSlug { return 'snkemp' }   -ModuleName GittHelpers
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'symbolic-ref') { return 'main' }
@@ -14,8 +14,8 @@ Describe 'New-GitWorktree' {
                 $bIdx = [array]::IndexOf($args, '-b')
                 if ($bIdx -ge 0) { $script:BranchCreated = $args[$bIdx + 1] }
             }
-        } -ModuleName GitHelpers
-        Mock New-Item { } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
+        Mock New-Item { } -ModuleName GittHelpers
     }
 
     It 'Uses feature/ prefix for -Feature parameter set' {
@@ -59,12 +59,12 @@ Describe 'New-GitWorktree' {
     }
 
     It 'Builds correct branch name from -Hotfix and version (dots preserved)' {
-        $slug = & (Get-Module GitHelpers) { ConvertTo-SafeBranchName '2.1.1' }
+        $slug = & (Get-Module GittHelpers) { ConvertTo-SafeBranchName '2.1.1' }
         $slug | Should -Be '2.1.1'
     }
 
     It 'Appends description slug to branch name' {
-        $slug = & (Get-Module GitHelpers) {
+        $slug = & (Get-Module GittHelpers) {
             $n = ConvertTo-SafeBranchName 'login'
             $d = ConvertTo-SafeBranchName 'Add OAuth login'
             "$n-$d"
@@ -73,7 +73,7 @@ Describe 'New-GitWorktree' {
     }
 
     It 'Throws when no source branch can be found' {
-        Mock git { $global:LASTEXITCODE = 1; return $null } -ModuleName GitHelpers
+        Mock git { $global:LASTEXITCODE = 1; return $null } -ModuleName GittHelpers
         { New-GitWorktree -Feature 'x' -SourceBranch 'nonexistent' } | Should -Throw
     }
 }
@@ -97,17 +97,17 @@ Describe 'Get-GitAuthorSlug' {
 
     It 'Prefers $env:GIT_USER_SHORTNAME over everything else' {
         $env:GIT_USER_SHORTNAME = 'myshortname'
-        Mock git { $global:LASTEXITCODE = 0; return 'Other Name' } -ModuleName GitHelpers
+        Mock git { $global:LASTEXITCODE = 0; return 'Other Name' } -ModuleName GittHelpers
 
-        $result = & (Get-Module GitHelpers) { Get-GitAuthorSlug }
+        $result = & (Get-Module GittHelpers) { Get-GitAuthorSlug }
         $result | Should -Be 'myshortname'
     }
 
     It 'Slugifies $env:GIT_USER_SHORTNAME' {
         $env:GIT_USER_SHORTNAME = 'Spencer Kemp'
-        Mock git { $global:LASTEXITCODE = 0 } -ModuleName GitHelpers
+        Mock git { $global:LASTEXITCODE = 0 } -ModuleName GittHelpers
 
-        $result = & (Get-Module GitHelpers) { Get-GitAuthorSlug }
+        $result = & (Get-Module GittHelpers) { Get-GitAuthorSlug }
         $result | Should -Be 'spencer-kemp'
     }
 
@@ -116,17 +116,17 @@ Describe 'Get-GitAuthorSlug' {
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'user.name') { return 'snkemp' }
-        } -ModuleName GitHelpers
+        } -ModuleName GittHelpers
 
-        $result = & (Get-Module GitHelpers) { Get-GitAuthorSlug }
+        $result = & (Get-Module GittHelpers) { Get-GitAuthorSlug }
         $result | Should -Be 'snkemp'
     }
 
     It 'Falls back to $env:USERNAME when both other sources are empty' {
         $env:GIT_USER_SHORTNAME = $null
-        Mock git { $global:LASTEXITCODE = 0; return $null } -ModuleName GitHelpers
+        Mock git { $global:LASTEXITCODE = 0; return $null } -ModuleName GittHelpers
 
-        $result = & (Get-Module GitHelpers) { Get-GitAuthorSlug }
+        $result = & (Get-Module GittHelpers) { Get-GitAuthorSlug }
         $expected = $env:USERNAME.ToLowerInvariant() -replace '[^\w\-\.]+', '-'
         $result | Should -Be $expected
     }
