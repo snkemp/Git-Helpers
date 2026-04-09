@@ -49,9 +49,7 @@ function Invoke-GitCloneBare {
 
         if (-not $SkipGitConfig) {
             Write-Verbose "Applying recommended git config"
-            git -C $bareDir config core.longpaths          true
-            git -C $bareDir config push.autoSetupRemote    true
-            git -C $bareDir config fetch.prune             true
+            Set-BareRepoGitConfig -RepoPath $bareDir
         }
 
         if (-not $SkipSafeDirectory) {
@@ -60,36 +58,8 @@ function Invoke-GitCloneBare {
         }
 
         # Create requested worktrees
-        foreach ($wt in $Worktrees) {
-            $wtPath = Join-Path $Destination $wt
-
-            # Determine whether the branch exists locally or only on origin
-            $localBranch = git -C $bareDir branch --list $wt 2>$null
-            $remoteBranch = git -C $bareDir branch -r --list "origin/$wt" 2>$null
-
-            if ($localBranch) {
-                Write-Verbose "Adding worktree '$wt' from local branch"
-                git -C $bareDir worktree add $wtPath $wt
-            }
-            elseif ($remoteBranch) {
-                Write-Verbose "Adding worktree '$wt' tracking origin/$wt"
-                git -C $bareDir worktree add --track -b $wt $wtPath "origin/$wt"
-            }
-            else {
-                Write-Warning "Branch '$wt' not found locally or on origin — skipping worktree"
-                continue
-            }
-
-            if ($LASTEXITCODE -ne 0) {
-                Write-Warning "Failed to create worktree for branch '$wt'"
-            }
-            else {
-                if (-not $SkipSafeDirectory) {
-                    git config --global --add safe.directory $wtPath
-                }
-                Write-Host "Worktree created: $wtPath" -ForegroundColor Green
-            }
-        }
+        Add-InitialWorktrees -RepoPath $bareDir -Worktrees $Worktrees `
+            -Destination $Destination -SkipSafeDirectory:$SkipSafeDirectory
 
         Write-Host "Bare clone ready: $bareDir" -ForegroundColor Cyan
         return $bareDir

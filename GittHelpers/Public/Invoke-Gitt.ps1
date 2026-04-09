@@ -6,12 +6,18 @@
 
     Supported subcommands:
         gitt clone   <url> [args]          -> Invoke-GitCloneBare
+        gitt init    <name> [args]         -> Invoke-GitInit
         gitt worktree add  [args]          -> New-GitWorktree
         gitt worktree remove <path> [args] -> Remove-GitWorktree
         gitt save    -Message <msg> [args] -> Save-GitWorktree
         gitt sync    [args]                -> Sync-GitBranches
         gitt prune   [args]                -> Remove-StaleGitBranches
+        gitt goto    <path|branch> [args]  -> Enter-GitWorktree
 
+.EXAMPLE
+    gitt init myrepo
+.EXAMPLE
+    gitt init myrepo -RemoteUrl https://github.com/user/myrepo -Worktrees master
 .EXAMPLE
     gitt clone https://github.com/org/repo.git
 .EXAMPLE
@@ -24,6 +30,10 @@
     gitt sync
 .EXAMPLE
     gitt prune -DryRun
+.EXAMPLE
+    gitt goto main
+.EXAMPLE
+    gitt goto feature/you/login-page -NewWindow
 #>
 function Invoke-Gitt {
     [CmdletBinding()]
@@ -38,6 +48,12 @@ function Invoke-Gitt {
     switch ($Subcommand.ToLowerInvariant()) {
         'clone' {
             Invoke-GitCloneBare @Arguments
+        }
+        'init' {
+            $parsed = ConvertTo-ParamHashtable -ArgumentList $Arguments
+            $named  = $parsed.Named
+            $pos    = $parsed.Positional
+            Invoke-GitInit @named @pos
         }
         'worktree' {
             if (-not $Arguments -or $Arguments.Count -eq 0) {
@@ -68,8 +84,27 @@ function Invoke-Gitt {
         'prune' {
             Remove-StaleGitBranches @Arguments
         }
+        'goto' {
+            $parsed = ConvertTo-ParamHashtable -ArgumentList $Arguments
+            $named  = $parsed.Named
+            $pos    = $parsed.Positional
+            Enter-GitWorktree @named @pos
+        }
+        'list' {
+            $worktrees = Get-GitWorktreeStatus
+            foreach ($wt in $worktrees) {
+                $color  = if ($wt.IsBare)       { 'DarkGray' }
+                          elseif ($wt.Changes)  { 'Yellow'   }
+                          else                  { 'Green'    }
+                $status = if ($wt.IsBare)       { 'bare' }
+                          elseif ($wt.Changes)  { "$($wt.Changes) change(s)" }
+                          else                  { 'clean' }
+                Write-Host ("{0,-45} {1}" -f $wt.Branch, $status) -ForegroundColor $color
+                Write-Host ("  $($wt.Path)") -ForegroundColor DarkGray
+            }
+        }
         default {
-            Write-Error "Unknown subcommand '$Subcommand'. Valid subcommands: clone, worktree, save, sync, prune"
+            Write-Error "Unknown subcommand '$Subcommand'. Valid subcommands: clone, init, worktree, save, sync, prune, goto, list"
         }
     }
 }

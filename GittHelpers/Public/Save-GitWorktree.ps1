@@ -24,6 +24,11 @@ function Save-GitWorktree {
         [Parameter()]
         [switch] $NoPrune,
 
+        # Open the pull/merge request creation page in the default browser after pushing.
+        # Works with any hosting provider (GitHub, Azure DevOps, Bitbucket, GitLab, etc.).
+        [Parameter()]
+        [switch] $PullRequest,
+
         [Parameter()]
         [string] $Path = (Get-Location).Path
     )
@@ -63,6 +68,21 @@ function Save-GitWorktree {
             Write-Verbose "Pushing branch '$branch' to origin"
             git -C $Path push
             if ($LASTEXITCODE -ne 0) { throw "git push failed for branch '$branch'" }
+
+            if ($PullRequest) {
+                    $remoteUrl = git -C $Path remote get-url origin 2>$null
+                    if ($remoteUrl) {
+                        $prUrl = Get-PullRequestUrl -RemoteUrl $remoteUrl -Branch $branch
+                        Write-Host "Opening PR: $prUrl" -ForegroundColor Cyan
+                        Start-Process $prUrl
+                    }
+                    else {
+                        Write-Warning "No remote 'origin' configured — cannot open pull request URL."
+                    }
+                }
+        }
+        elseif ($PullRequest) {
+            Write-Warning "-PullRequest has no effect when -NoPush is set."
         }
 
         if (-not $NoPrune) {

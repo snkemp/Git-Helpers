@@ -13,6 +13,12 @@ Describe 'Invoke-Gitt dispatcher' {
         Should -Invoke Invoke-GitCloneBare -Times 1 -ModuleName GittHelpers
     }
 
+    It 'init subcommand calls Invoke-GitInit' {
+        Mock Invoke-GitInit { } -ModuleName GittHelpers
+        Invoke-Gitt init 'myrepo'
+        Should -Invoke Invoke-GitInit -Times 1 -ModuleName GittHelpers
+    }
+
     It 'worktree add subcommand calls New-GitWorktree' {
         Mock New-GitWorktree { } -ModuleName GittHelpers
         Invoke-Gitt worktree add -Feature 'x'
@@ -47,7 +53,6 @@ Describe 'Invoke-Gitt dispatcher' {
         { Invoke-Gitt unknowncmd 2>&1 | Out-Null } | Should -Not -Throw
         Invoke-Gitt unknowncmd 2>&1 | Should -Match 'Unknown subcommand'
     }
-
     It 'Emits an error when worktree has no action' {
         Invoke-Gitt worktree 2>&1 | Should -Match 'Usage'
     }

@@ -65,7 +65,7 @@ function Sync-GitBranches {
             # Check for dirty worktree that overlaps with incoming changes
             if ($wtByBranch.ContainsKey($local)) {
                 $wtPath      = $wtByBranch[$local]
-                $dirtyFiles  = git -C $wtPath status --porcelain 2>$null | ForEach-Object { ($_ -split '\s+', 2)[1] }
+                $dirtyFiles  = git -C $wtPath status --porcelain 2>$null | ForEach-Object { $_.Substring(3) }
                 if ($dirtyFiles) {
                     $changedFiles = git -C $root diff --name-only "$local...$upstream" 2>$null
                     $conflicts    = $dirtyFiles | Where-Object { $changedFiles -contains $_ }
